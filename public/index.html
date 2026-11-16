@@ -32,6 +32,13 @@
         allow_ad_personalization_signals: false
       });
     </script>
+    <script>
+      try {
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !sessionStorage.getItem("intro-seen") && (!location.hash || location.hash === "#top")) {
+          document.documentElement.classList.add("intro-pending");
+        }
+      } catch (error) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" />
@@ -43,6 +50,14 @@
     <script src="/script.js" defer></script>
   </head>
   <body>
+    <div class="intro">
+      <p class="intro-text">
+        <span class="intro-line"><span class="intro-word" style="--i: 0"><span>안녕하세요,</span></span></span>
+        <span class="intro-line"><span class="intro-word" style="--i: 1"><span>서비스</span></span> <span class="intro-word" style="--i: 2"><span>기획자</span></span> <span class="intro-word" style="--i: 3"><span>안미연입니다.</span></span></span>
+      </p>
+      <button class="intro-skip" type="button">SKIP</button>
+    </div>
+
     <a class="skip-link" href="#main">본문으로 바로가기</a>
 
     <header class="site-header" aria-label="주요 탐색">

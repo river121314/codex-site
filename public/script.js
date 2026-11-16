@@ -1,6 +1,48 @@
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.documentElement.classList.add("motion-ready");
 
+let introEndCallbacks = [];
+const onIntroEnd = (callback) => {
+  if (introEndCallbacks) introEndCallbacks.push(callback);
+  else callback();
+};
+const finishIntroCallbacks = () => {
+  const callbacks = introEndCallbacks;
+  introEndCallbacks = null;
+  callbacks.forEach((callback) => callback());
+};
+
+const intro = document.querySelector(".intro");
+if (intro && document.documentElement.classList.contains("intro-pending")) {
+  const pageParts = [...document.body.children].filter((element) => element !== intro && element.tagName !== "SCRIPT");
+  pageParts.forEach((element) => { element.inert = true; });
+  try { sessionStorage.setItem("intro-seen", "1"); } catch (error) {}
+
+  let autoLeaveTimer;
+  const leaveIntro = () => {
+    if (intro.classList.contains("is-leaving")) return;
+    window.clearTimeout(autoLeaveTimer);
+    document.removeEventListener("keydown", onIntroKeydown);
+    intro.classList.add("is-leaving");
+    document.documentElement.classList.remove("intro-pending");
+    pageParts.forEach((element) => { element.inert = false; });
+    finishIntroCallbacks();
+  };
+  const onIntroKeydown = (event) => {
+    if (event.key === "Escape") leaveIntro();
+  };
+
+  autoLeaveTimer = window.setTimeout(leaveIntro, 2800);
+  intro.querySelector(".intro-skip").addEventListener("click", leaveIntro);
+  document.addEventListener("keydown", onIntroKeydown);
+  intro.addEventListener("animationend", (event) => {
+    if (event.target === intro && event.animationName === "intro-leave") intro.remove();
+  });
+} else {
+  if (intro) intro.remove();
+  finishIntroCallbacks();
+}
+
 const header = document.querySelector(".site-header");
 if (header) {
   let lastScrollY = Math.max(window.scrollY, 0);
@@ -182,7 +224,7 @@ if (typed) {
       index += 1;
       if (index <= phrase.length) window.setTimeout(typeNext, 54);
     };
-    window.setTimeout(typeNext, 360);
+    onIntroEnd(() => window.setTimeout(typeNext, 360));
   }
 }
 
