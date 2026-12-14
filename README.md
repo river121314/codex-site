@@ -11,7 +11,15 @@
 
 ## 로컬 실행
 
-`public` 폴더를 정적 서버로 실행합니다.
+`public` 폴더를 정적 서버로 실행합니다. Node.js가 설치되어 있으면 다음 명령을 사용합니다.
+
+```bash
+npx --yes serve public --listen 4173
+```
+
+브라우저에서 `http://127.0.0.1:4173/`을 엽니다.
+
+Python이 설치된 PC에서는 다음 명령도 사용할 수 있습니다.
 
 ```bash
 python -m http.server 4173 --directory public
